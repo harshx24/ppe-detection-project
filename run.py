@@ -1,21 +1,16 @@
-import os
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-
-import tensorflow as tf
-tf.get_logger().setLevel("ERROR")
-
 from Detector import Detector
 
-modelURL = "http://download.tensorflow.org/models/object_detection/tf2/20200711/ssd_mobilenet_v2_fpnlite_320x320_coco17_tpu-8.tar.gz"
-classFile = "coco.names"
+# Paths
+modelPath = r"C:\Users\HP\OneDrive\Desktop\Test PPE\workspace\models\ppe_model\exported-models\saved_model"
+labelMap = r"C:\Users\HP\OneDrive\Desktop\Test PPE\workspace\annotations\label_map.pbtxt"
 
 imagePath = r"C:\Users\HP\Downloads\PPE3.png"
 videoPath = 0
 threshold = 0.5
 
 detector = Detector()
-detector.readClasses(classFile)
-detector.downloadModel(modelURL)
+
+detector.readClasses(labelMap)
 detector.loadModel()
 
 detector.predictImage(imagePath, threshold)

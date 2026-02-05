@@ -1,27 +1,37 @@
 import os
-os.environ["TF_ENABLE_ONEDNN_OPTS"] = "0"
-os.environ["TF_CPP_MIN_LOG_LEVEL"] = "2"
-
 import cv2
 import time
 import tensorflow as tf
 import numpy as np
-from tensorflow.keras.utils import get_file
+from tensorflow.python.keras.utils.data_utils import get_file
 
-np.random.seed(20)
+np.random.seed(123)
+
 
 
 class Detector:
     def __init__(self):
-        self.model = None
+        pass
+
+    def readClasses(self, labelMapPath):
         self.classesList = []
-        self.colorlist = None
 
-    def readClasses(self, classesFilePath):
-        with open(classesFilePath, 'r') as f:
-            self.classesList = f.read().splitlines()
+        with open(labelMapPath, 'r') as f:
+            for line in f:
+                line = line.strip()
 
-        self.colorlist = np.random.uniform(low=0, high=255, size=(len(self.classesList), 3))
+                if line.startswith("name:"):
+                    # Remove name: and quotes
+                    class_name = line.split("name:")[1].strip()
+                    class_name = class_name.replace('"', '').replace("'", "")
+
+                    self.classesList.append(class_name)
+
+        self.colorlist = np.random.uniform(
+            low=0, high=255,
+            size=(len(self.classesList), 3)
+        )
+
         print("Classes loaded:", self.classesList)
 
     def downloadModel(self, modelURL):
@@ -41,15 +51,9 @@ class Detector:
 
     def loadModel(self):
         print("Loading Model " + self.modelName)
-        tf.compat.v1.reset_default_graph()
-
-        for root, dirs, files in os.walk(self.cacheDir):
-            if "saved_model.pb" in files:
-                self.model = tf.saved_model.load(root)
-                print("Model " + self.modelName + " loaded successfully...")
-                return
-
-        raise FileNotFoundError("saved_model.pb not found")
+        tf.keras.backend.clear_session()
+        self.model = tf.saved_model.load(os.path.join(self.cacheDir, "checkpoints", self.modelName))
+        print("Model " + self.modelName + " loaded successfully...")
 
     def createBoundigBox(self, image, threshold=0.5):
         inputTensor = cv2.cvtColor(image.copy(), cv2.COLOR_BGR2RGB)
@@ -105,7 +109,7 @@ class Detector:
         cv2.waitKey(0)
         cv2.destroyAllWindows()
 
-    def predictVideo(self, videoPath=0, threshold=0.5):
+    def predictVideo(self, videoPath: object = 0, threshold: object = 0.5) -> object:
         cap = cv2.VideoCapture(videoPath)
 
         if not cap.isOpened():
