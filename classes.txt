@@ -1,0 +1,7 @@
+Person
+Boots
+Gloves
+Mask
+Safety-Helmet
+Safety-Vest
+Safety-Wearpack

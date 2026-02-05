@@ -8,31 +8,19 @@ from tensorflow.python.keras.utils.data_utils import get_file
 np.random.seed(123)
 
 
-
 class Detector:
     def __init__(self):
         pass
 
-    def readClasses(self, labelMapPath):
-        self.classesList = []
+    def readClasses(self, classFile):
 
-        with open(labelMapPath, 'r') as f:
-            for line in f:
-                line = line.strip()
-
-                if line.startswith("name:"):
-                    # Remove name: and quotes
-                    class_name = line.split("name:")[1].strip()
-                    class_name = class_name.replace('"', '').replace("'", "")
-
-                    self.classesList.append(class_name)
-
-        self.colorlist = np.random.uniform(
-            low=0, high=255,
-            size=(len(self.classesList), 3)
-        )
+        with open(classFile, 'r', encoding='utf-8') as f:
+            self.classesList = f.read().splitlines()
 
         print("Classes loaded:", self.classesList)
+
+        self.colorlist = np.random.uniform(low=0, high=255, size=(len(self.classesList), 3))
+        print(len(self.classesList), len(self.colorlist))
 
     def downloadModel(self, modelURL):
         fileName = os.path.basename(modelURL)
@@ -50,10 +38,19 @@ class Detector:
         )
 
     def loadModel(self):
+
         print("Loading Model " + self.modelName)
-        tf.keras.backend.clear_session()
-        self.model = tf.saved_model.load(os.path.join(self.cacheDir, "checkpoints", self.modelName))
-        print("Model " + self.modelName + " loaded successfully...")
+
+        modelPath = os.path.join(
+            self.cacheDir,
+            "checkpoints",
+            self.modelName,
+            "saved_model"  # ← REQUIRED
+        )
+
+        self.model = tf.saved_model.load(modelPath)
+
+        print("Model loaded successfully...")
 
     def createBoundigBox(self, image, threshold=0.5):
         inputTensor = cv2.cvtColor(image.copy(), cv2.COLOR_BGR2RGB)
